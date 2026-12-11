@@ -5,6 +5,15 @@ Updated every 3 days.
 
 ---
 
+## 2026-12-10 — qwen2.5:7b grading test started
+- Khayat started the qwen2.5:7b comparison test on the 'sdf' assessment with two designed answers: Q1 (defect life cycle) strong with a worked example — fair mark 8–10/10; Q2 (quality control) correct theory only, no example — fair mark 4–6/10, capped but not zero. This checks whether the bigger model gives fair partial marks where llama3.2:3b gave 0/10 on both questions.
+- Result pending: released-grade screenshot still to come. If qwen2.5:7b still gives 0/near-0 on the theory-only answer, a prepared prompt-tuning patch (caps as ceilings, not zeros) is the next step.
+
+## 2026-12-09 — First automatic grade released on the laptop 🎉
+- Khayat ran install_classsync_fixes.ps1 (grounding fix + class-photo fix in one restart). The SQA Quiz written submission was then automatically graded and the grade RELEASED with per-question feedback — automatic grading now works end-to-end on his laptop with the real local model.
+- Mark quality is the next problem: llama3.2:3b awarded 0/10 on both questions (0% overall) while its own reasoning cited the teacher's caps (max 6/10 without an example; at most 1/4 for an unexplained example) — the model is too harsh and inconsistent. Next: test qwen2.5:7b on a fresh submission and tune the prompt so caps act as maximums, not zeros.
+- Class-photo attendance fix is installed; live test with a real class photo still pending.
+
 ## 2026-12-01 — First live grading run completed end-to-end; grounding fix prepared
 - Live grading test on Khayat's laptop: a duplicate old server process (started 12:51) was splitting port 8000 with the patched server (13:03); the old pair was killed. Ollama had been mid-upgrade, then recovered (llama3.2:3b + qwen2.5:7b listed).
 - With only the patched server running, submission 2 was graded by real llama3.2:3b (prompt 4720 chars, 229.0s, two attempts) and failed validation with the exact error "Model evidence is not grounded in the response" — the model's evidence quotes were not exact substrings of the student's answer. Answers stayed saved, no grade released, real error surfaced: the safety design worked.
