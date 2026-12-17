@@ -1,9 +1,14 @@
 # ClassSync — Progress Log
 
 Project period: **10 November 2026 – 15 May 2027**
-Updated every 3 days.
+Updated daily.
 
 ---
+
+## 2026-12-17 — Repository made public; full ClassSync source code published
+- Khayat turned the khayat553/ClassSync repository from private to public and asked for everything to be posted publicly going forward.
+- The full ClassSync source code was published to the public repository (commit 6812432c): app/ai/db/faces/grading modules, static, templates, tests, requirements, docs and .gitignore — excluding instance/secret.key, the database, face models/photos and backups.
+- Next: qwen2.5:7b released-grade result and the live class-photo attendance test are still pending; daily progress updates continue.
 
 ## 2026-12-10 — qwen2.5:7b grading test started
 - Khayat started the qwen2.5:7b comparison test on the 'sdf' assessment with two designed answers: Q1 (defect life cycle) strong with a worked example — fair mark 8–10/10; Q2 (quality control) correct theory only, no example — fair mark 4–6/10, capped but not zero. This checks whether the bigger model gives fair partial marks where llama3.2:3b gave 0/10 on both questions.
