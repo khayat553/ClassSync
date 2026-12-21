@@ -1,0 +1,44 @@
+[
+ {
+  "id": 1,
+  "course_id": 1,
+  "date": "2026-11-03",
+  "title": "Synthetic Lesson 1",
+  "closed": true
+ },
+ {
+  "id": 2,
+  "course_id": 1,
+  "date": "2026-11-04",
+  "title": "Synthetic Lesson 2",
+  "closed": true
+ },
+ {
+  "id": 3,
+  "course_id": 1,
+  "date": "2026-11-05",
+  "title": "Synthetic Lesson 3",
+  "closed": true
+ },
+ {
+  "id": 4,
+  "course_id": 1,
+  "date": "2026-11-06",
+  "title": "Synthetic Lesson 4",
+  "closed": true
+ },
+ {
+  "id": 5,
+  "course_id": 1,
+  "date": "2026-11-07",
+  "title": "Synthetic Lesson 5",
+  "closed": true
+ },
+ {
+  "id": 6,
+  "course_id": 1,
+  "date": "2026-11-08",
+  "title": "Synthetic Lesson 6",
+  "closed": true
+ }
+]

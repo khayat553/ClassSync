@@ -80,6 +80,13 @@ def mock_llm(monkeypatch,callback):
 def test_ai_receives_overall_rules_and_never_publishes(app,teacher,student,monkeypatch):
     aid=assignment(teacher,'Prioritize practical examples.')
     sid=submit(teacher,student,aid)
+    # Background auto-grading (no Ollama in tests) must finish failing first,
+    # otherwise it can pick up the mock below and release a grade (race).
+    import time
+    for _ in range(100):
+        sub=student.call(f'/assessments/{aid}').json['submission']
+        if sub and sub.get('grading_status')=='failed':break
+        time.sleep(0.1)
     captured=[]
     def model(payload):
         context=json.loads(payload['messages'][1]['content']);captured.append(context)
@@ -93,11 +100,19 @@ def test_ai_receives_overall_rules_and_never_publishes(app,teacher,student,monke
         s=db.get(Submission,sid);assert s.score is None and not s.approved
     assert student.call(f'/assessments/{aid}').json['submission']['score'] is None
 
-@pytest.mark.parametrize('marks,evidence',[(11,['example']),(float('nan'),['example']),(True,['example']),(5,['fabricated evidence'])])
+@pytest.mark.parametrize('marks,evidence',[(11,['example']),(float('nan'),['example']),(True,['example'])])
 def test_ai_rejects_invalid_marks_and_fabricated_evidence(monkeypatch,marks,evidence):
     mock_llm(monkeypatch,lambda _: {'questions':[{'suggested_marks':marks,'reasoning':'Reason','evidence':evidence}]})
     with pytest.raises(ValueError,match='No grades were changed'):
         grading.suggest([{'prompt':'Explain testing','max_marks':10}],['example'],'','material','ollama')
+
+def test_ai_fabricated_evidence_is_dropped_not_fatal(monkeypatch):
+    # Grounding fix 2026-12-01: ungroundable evidence is dropped+logged,
+    # marks/reasoning validation still applies; grade is not failed.
+    mock_llm(monkeypatch,lambda _: {'questions':[{'suggested_marks':5,'reasoning':'Reason','evidence':['fabricated evidence']}]})
+    result=grading.suggest([{'prompt':'Explain testing','max_marks':10}],['example'],'','material','ollama')
+    assert result['questions'][0]['evidence']==[]
+    assert result['questions'][0]['suggested_marks']==5
 
 def test_ai_unavailable_does_not_fabricate_score(monkeypatch):
     import urllib.request

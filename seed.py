@@ -1,4 +1,4 @@
-import json
+import json, os
 from pathlib import Path
 from sqlalchemy import select,func
 from werkzeug.security import generate_password_hash
@@ -6,11 +6,12 @@ from app import create_app
 from db import User,Course,Enrollment,Lesson,Attendance,Assessment
 import ai
 ROOT=Path(__file__).parent
-DEMO_PASSWORD='SmartTA-Demo-2026!'
+DEMO_PASSWORD=os.environ.get('CLASSSYNC_DEMO_PASSWORD','SmartTA-Demo-2026!')  # demo only; set env var outside local demo
 def seed(app):
     with app.db_factory() as db:
         if db.scalar(select(func.count()).select_from(User)):return False
-        def load(name):return json.loads((ROOT/'data'/f'{name}.json').read_text())
+        data_dir=Path(os.environ.get('CLASSSYNC_DATA_DIR',ROOT/'data'))
+        def load(name):return json.loads((data_dir/f'{name}.json').read_text())
         for row in load('teachers')+load('students'):db.add(User(**row,password=generate_password_hash(DEMO_PASSWORD)))
         db.flush()
         for row in load('courses'):db.add(Course(**row))

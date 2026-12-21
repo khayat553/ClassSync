@@ -21,8 +21,9 @@ def embedding(data):
         if faces is None or len(faces)!=1: raise ValueError('Exactly one clearly visible face is required.')
         if min(faces[0][2:4])<80: raise ValueError('Move closer: the face is too small.')
         vector=recognizer.feature(recognizer.alignCrop(image,faces[0])).flatten()
-    vector=vector/np.linalg.norm(vector)
-    return vector.tolist()
+    norm=np.linalg.norm(vector)
+    if not np.isfinite(norm) or norm==0: raise ValueError('Face embedding failed. Retake the photo.')
+    return (vector/norm).tolist()
 def similarity(a,b):
     """Best sample score for one student; also accepts legacy single vectors."""
     probe=np.asarray(a,dtype=float)
@@ -32,7 +33,9 @@ def similarity(a,b):
         raise ValueError('Invalid face template dimensions.')
     if not np.isfinite(probe).all() or not np.isfinite(samples).all():
         raise ValueError('Invalid face template values.')
-    return float(np.max(samples @ probe))
+    probe=probe/np.linalg.norm(probe) if np.linalg.norm(probe) else probe
+    norms=np.linalg.norm(samples,axis=1,keepdims=True); norms[norms==0]=1
+    return float(np.max((samples/norms) @ probe))
 
 def class_embeddings(data):
     """Detect multiple faces; return boxes and embeddings for sufficiently large faces."""
@@ -59,6 +62,10 @@ def class_embeddings(data):
                 row['reason']='Face too small; take a closer photo.'
             else:
                 vector=recognizer.feature(recognizer.alignCrop(image,face)).flatten()
-                row['embedding']=(vector/np.linalg.norm(vector)).tolist()
+                norm=np.linalg.norm(vector)
+                if not np.isfinite(norm) or norm==0:
+                    row['reason']='Face embedding failed; retake the photo.'
+                else:
+                    row['embedding']=(vector/norm).tolist()
             results.append(row)
     return {'width':w,'height':h,'faces':results}

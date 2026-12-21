@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import pytest
+import os,pytest
+os.environ.setdefault('CLASSSYNC_DATA_DIR',str(Path(__file__).parent/'fixtures'/'data_test'))
 from app import create_app
 from seed import seed
 @pytest.fixture(scope='session')
