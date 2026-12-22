@@ -24,8 +24,8 @@ def run(root=ROOT):
             if not source.is_relative_to((root / 'dataset').resolve()):
                 raise RuntimeError('Invalid dataset path.')
             try:
-                vector = faces.embedding(base64.b64encode(source.read_bytes()).decode())
-                vectors.append(vector)
+                samples = faces.embedding_samples(base64.b64encode(source.read_bytes()).decode())
+                vectors = faces.augment_samples(vectors, samples)
                 report.append({'name':student['name'], 'pose':sample['pose'], 'status':'accepted'})
             except ValueError as error:
                 report.append({'name':student['name'], 'pose':sample['pose'], 'status':'rejected', 'reason':str(error)})

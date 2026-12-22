@@ -236,7 +236,7 @@ def create_app(config=None):
     def enroll_face():
         d=body()
         if d.get('consent') is not True: fail('Explicit biometric consent is required.')
-        vec=faces.embedding(text(d,'image',2800000));f=g.db.get(Face,g.user.id)
+        vec=faces.embedding_samples(text(d,'image',2800000));f=g.db.get(Face,g.user.id)
         if not f: f=Face(student_id=g.user.id);g.db.add(f)
         f.embedding=json.dumps(vec);f.consent_at=datetime.now(timezone.utc).isoformat();audit('face.enrolled',{});g.db.commit();return jsonify(ok=True)
     @app.delete('/api/face')

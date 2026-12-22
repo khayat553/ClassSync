@@ -13,3 +13,42 @@
 @media(max-width:700px){#modal-content{padding:8px 16px 20px}}
 
 .grade-feedback{white-space:pre-wrap}
+
+/* ===== ClassSync redesign (21 Dec 2026): navy #0A192F, emerald, gold #C9A227 ===== */
+:root{--ink:#0A192F;--muted:#5B6B82;--green:#0E7A5F;--emerald:#10B981;--navy:#0A192F;--navy2:#12263F;--line:#DCE4EE;--paper:#F4F7FB;--mint:#E2F3EC;--gold:#C9A227}
+body{background:linear-gradient(180deg,#EEF3F9,#F7FAFC 320px);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1{letter-spacing:-1.4px;color:var(--navy)}h2,h3{color:var(--navy)}
+button{background:linear-gradient(135deg,var(--emerald),var(--green));border-radius:10px;box-shadow:0 4px 14px #0E7A5F33;transition:transform .15s,box-shadow .15s,filter .15s}
+button:hover{filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 6px 18px #0E7A5F40}
+button.secondary{background:#EAF0F7;color:var(--navy);box-shadow:none}
+input,select,textarea{border-color:#CBD7E6;border-radius:10px;background:#FBFCFE}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.eyebrow{color:var(--gold);letter-spacing:2.4px}
+.sidebar{background:linear-gradient(180deg,var(--navy),var(--navy2) 70%,#0C2B33);color:#C9D6E8;border-right:3px solid var(--gold)}
+.brand{color:#fff;letter-spacing:-.5px}.brand span{color:var(--gold)}
+.brand i{background:linear-gradient(135deg,var(--gold),#E4C766);color:var(--navy);font-size:15px;font-weight:800;border-radius:10px;box-shadow:0 4px 12px #C9A22755}
+.sidebar small{color:#8FA3BC}
+.nav{border-radius:10px;color:#AFC2D9;transition:background .15s,color .15s}
+.nav:hover{background:#FFFFFF14;color:#fff}
+.nav.active{background:linear-gradient(90deg,#C9A22726,#10B98126);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.side-bottom{border-top-color:#FFFFFF22}
+.topbar{border-bottom:2px solid var(--line)}
+.avatar{background:linear-gradient(135deg,var(--navy),var(--green));color:#fff;border:2px solid var(--gold)}
+.card{border-radius:16px;border-color:var(--line);box-shadow:0 6px 24px #0A192F0D}
+.card:hover{box-shadow:0 10px 30px #0A192F14}
+.stat-value{color:var(--navy)}.course-code{color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.badge{background:var(--mint);color:var(--green);border:1px solid #BFE6D6}
+.bar{background:#E6EDF5}.bar span{background:linear-gradient(90deg,var(--emerald),var(--gold))}
+progress{accent-color:var(--green)}
+.note{background:linear-gradient(135deg,#FFF8E1,#E2F3EC);border-left:4px solid var(--gold)}
+.login-story{background:radial-gradient(900px 500px at 15% 10%,#16406B,var(--navy) 60%);color:#EAF1FA}
+.login-story h1{color:#fff}.login-story p{color:#B9C9DE}
+.login-story .brand{font-size:28px}
+.orbit{border-color:#C9A22766;background:radial-gradient(circle,#10B98133,transparent 70%)}
+.orbit span{color:var(--gold);font-size:64px;font-weight:800}
+.login-form{background:#fff}
+.demo{border-color:#C9A22788;background:#FFFBEF}
+#toast{background:var(--navy);border:1px solid var(--gold)}
+dialog{border-radius:18px;box-shadow:0 24px 60px #0A192F33}
+dialog::backdrop{background:#0A192F99}
+a{color:var(--green)}:focus-visible{outline-color:var(--gold)}
