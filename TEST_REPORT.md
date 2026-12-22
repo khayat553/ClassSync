@@ -1,6 +1,6 @@
 # Update — 21 December 2026
 
-Synthetic fixture dataset added at `tests/fixtures/data_test/` (clearly fake names, @smartta.test emails; 26 users, 24 enrollments, 144 attendance rows — no real student data), wired via `CLASSSYNC_DATA_DIR` in `tests/conftest.py` and `seed.py`. This unblocked the 42 tests that previously errored on the missing real `data/` folder.
+Synthetic fixture dataset added at `server/tests/fixtures/data_test/` (clearly fake names, @smartta.test emails; 26 users, 24 enrollments, 144 attendance rows — no real student data), wired via `CLASSSYNC_DATA_DIR` in `server/tests/conftest.py` and `server/seed.py`. This unblocked the 42 tests that previously errored on the missing real `data/` folder.
 
 Validation: **70 passed, 1 skipped** (skip: face-model files not downloaded in this environment). Before: 12 passed, 1 skipped, 42 errors. New edge tests (`tests/test_edge_cases.py`, 16 tests): malformed/truncated LLM JSON, grading timeout, marks out of range/NaN/inf/bool/string, hallucinated evidence dropped with marks kept, prompt injection in student answer treated as content, wrong question count, face similarity zero-norm/unnormalized/NaN/bad-dims, threshold-margin math. One flaky race fixed in `test_ai_receives_overall_rules_and_never_publishes` (background auto-grading could pick up the test mock and release a grade).
 

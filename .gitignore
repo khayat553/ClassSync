@@ -1,7 +1,10 @@
+instance/
+.env
+models/*.onnx
 __pycache__/
 *.pyc
-instance/
+.pytest_cache/
+backup*/
 *.db
-models/
-data/
-.env
+dataset/
+student_face_dataset/

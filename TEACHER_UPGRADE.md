@@ -2,16 +2,16 @@
 
 ## Install over your existing Windows project
 
-Stop app.py with Ctrl+C. Copy the contents of this archive's smart-ta folder into
+Stop server/app.py with Ctrl+C. Copy the contents of this archive's smart-ta folder into
 your existing smart-ta folder, allowing code files to be replaced. Keep your
 existing .venv and instance folders: this archive contains neither. Your local
 students, passwords, grades, attendance and Areeba's face remain in instance.
-Do not run seed.py again.
+Do not run server/seed.py again.
 
 Run from PowerShell in the existing smart-ta folder:
 
 ```powershell
-.\.venv\Scripts\python.exe app.py
+.\.venv\Scripts\python.exe server\app.py
 ```
 
 Open http://127.0.0.1:8000/ in Chrome and press Ctrl+F5 to load the changed UI.

@@ -1,0 +1,170 @@
+[
+ {
+  "id": 3,
+  "name": "Fake Student 01",
+  "email": "student@smartta.test",
+  "role": "student",
+  "registration": "FAKE-01"
+ },
+ {
+  "id": 4,
+  "name": "Fake Student 02",
+  "email": "student2@smartta.test",
+  "role": "student",
+  "registration": "FAKE-02"
+ },
+ {
+  "id": 5,
+  "name": "Fake Student 03",
+  "email": "fake.student03@smartta.test",
+  "role": "student",
+  "registration": "FAKE-03"
+ },
+ {
+  "id": 6,
+  "name": "Fake Student 04",
+  "email": "fake.student04@smartta.test",
+  "role": "student",
+  "registration": "FAKE-04"
+ },
+ {
+  "id": 7,
+  "name": "Fake Student 05",
+  "email": "fake.student05@smartta.test",
+  "role": "student",
+  "registration": "FAKE-05"
+ },
+ {
+  "id": 8,
+  "name": "Fake Student 06",
+  "email": "fake.student06@smartta.test",
+  "role": "student",
+  "registration": "FAKE-06"
+ },
+ {
+  "id": 9,
+  "name": "Fake Student 07",
+  "email": "fake.student07@smartta.test",
+  "role": "student",
+  "registration": "FAKE-07"
+ },
+ {
+  "id": 10,
+  "name": "Fake Student 08",
+  "email": "fake.student08@smartta.test",
+  "role": "student",
+  "registration": "FAKE-08"
+ },
+ {
+  "id": 11,
+  "name": "Fake Student 09",
+  "email": "fake.student09@smartta.test",
+  "role": "student",
+  "registration": "FAKE-09"
+ },
+ {
+  "id": 12,
+  "name": "Fake Student 10",
+  "email": "fake.student10@smartta.test",
+  "role": "student",
+  "registration": "FAKE-10"
+ },
+ {
+  "id": 13,
+  "name": "Fake Student 11",
+  "email": "fake.student11@smartta.test",
+  "role": "student",
+  "registration": "FAKE-11"
+ },
+ {
+  "id": 14,
+  "name": "Fake Student 12",
+  "email": "fake.student12@smartta.test",
+  "role": "student",
+  "registration": "FAKE-12"
+ },
+ {
+  "id": 15,
+  "name": "Fake Student 13",
+  "email": "fake.student13@smartta.test",
+  "role": "student",
+  "registration": "FAKE-13"
+ },
+ {
+  "id": 16,
+  "name": "Fake Student 14",
+  "email": "fake.student14@smartta.test",
+  "role": "student",
+  "registration": "FAKE-14"
+ },
+ {
+  "id": 17,
+  "name": "Fake Student 15",
+  "email": "fake.student15@smartta.test",
+  "role": "student",
+  "registration": "FAKE-15"
+ },
+ {
+  "id": 18,
+  "name": "Fake Student 16",
+  "email": "fake.student16@smartta.test",
+  "role": "student",
+  "registration": "FAKE-16"
+ },
+ {
+  "id": 19,
+  "name": "Fake Student 17",
+  "email": "fake.student17@smartta.test",
+  "role": "student",
+  "registration": "FAKE-17"
+ },
+ {
+  "id": 20,
+  "name": "Fake Student 18",
+  "email": "fake.student18@smartta.test",
+  "role": "student",
+  "registration": "FAKE-18"
+ },
+ {
+  "id": 21,
+  "name": "Fake Student 19",
+  "email": "fake.student19@smartta.test",
+  "role": "student",
+  "registration": "FAKE-19"
+ },
+ {
+  "id": 22,
+  "name": "Fake Student 20",
+  "email": "fake.student20@smartta.test",
+  "role": "student",
+  "registration": "FAKE-20"
+ },
+ {
+  "id": 23,
+  "name": "Fake Student 21",
+  "email": "fake.student21@smartta.test",
+  "role": "student",
+  "registration": "FAKE-21"
+ },
+ {
+  "id": 24,
+  "name": "Fake Student 22",
+  "email": "fake.student22@smartta.test",
+  "role": "student",
+  "registration": "FAKE-22"
+ },
+ {
+  "id": 25,
+  "name": "Fake Student 23",
+  "email": "fake.student23@smartta.test",
+  "role": "student",
+  "registration": "FAKE-23"
+ },
+ {
+  "id": 26,
+  "name": "Fake Student 24",
+  "email": "fake.student24@smartta.test",
+  "role": "student",
+  "registration": "FAKE-24"
+ }
+]
