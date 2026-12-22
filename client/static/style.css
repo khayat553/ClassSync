@@ -52,3 +52,74 @@ progress{accent-color:var(--green)}
 dialog{border-radius:18px;box-shadow:0 24px 60px #0A192F33}
 dialog::backdrop{background:#0A192F99}
 a{color:var(--green)}:focus-visible{outline-color:var(--gold)}
+
+/* ===== ClassSync logo + UI polish (22 Dec 2026) ===== */
+:root{--shadow-sm:0 1px 3px #0A192F12,0 4px 14px #0A192F0A;--shadow-md:0 8px 28px #0A192F1A;--radius:16px;--gold-soft:#F3E5B8}
+body{font-size:15px;line-height:1.55;text-rendering:optimizeLegibility}
+::selection{background:var(--gold-soft);color:var(--navy)}
+/* Logo */
+.logo-mark{width:42px;height:42px;flex:0 0 auto;filter:drop-shadow(0 4px 10px #0A192F40)}
+.logo-hero{width:150px;height:150px;filter:drop-shadow(0 14px 34px #00000066)}
+.brand{gap:13px;font-size:25px;font-weight:800}
+.orbit{border-style:dashed;animation:cs-spin 46s linear infinite}
+.orbit .logo-hero{animation:cs-spin-rev 46s linear infinite}
+@keyframes cs-spin{to{transform:rotate(360deg)}}
+@keyframes cs-spin-rev{to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.orbit,.orbit .logo-hero{animation:none}*{transition:none!important}}
+/* Typography */
+h1{font-weight:800;line-height:1.15}h2{font-weight:750}h3{font-weight:700}
+.eyebrow{font-weight:800}
+.muted,small{line-height:1.5}
+/* Buttons */
+button{padding:11px 19px;font-weight:650;letter-spacing:.1px}
+button:active{transform:translateY(0) scale(.985)}
+button.secondary:hover{background:#DCE7F3;filter:none}
+button.danger{background:linear-gradient(135deg,#C0392B,#96281B);box-shadow:0 4px 14px #96281B33}
+button.link{box-shadow:none}button.link:hover{transform:none;text-decoration:underline}
+/* Forms */
+input,select,textarea{padding:12px 14px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px #C9A22740}
+input::placeholder,textarea::placeholder{color:#93A5BC}
+label{color:var(--navy)}
+/* Cards & stats */
+.card{box-shadow:var(--shadow-sm);transition:box-shadow .18s,transform .18s}
+.card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.login-form .card:hover{transform:none;box-shadow:none}
+.stat-value{font-weight:800}
+.badge{font-weight:700;letter-spacing:.2px}
+/* Tables */
+.table-wrap{border:1px solid var(--line);border-radius:12px;background:#fff}
+table{font-size:13.5px}
+thead th{background:#F0F4FA;position:sticky;top:0;color:var(--navy)}
+tbody tr{transition:background .12s}
+tbody tr:nth-child(even){background:#F8FAFD}
+tbody tr:hover{background:#FFF8E1}
+td,th{padding:13px 12px}
+/* Sidebar / nav contrast */
+.sidebar{box-shadow:6px 0 24px #0A192F26}
+.nav{padding:12px 15px;font-size:14.5px}
+.nav.active{font-weight:700}
+.side-bottom p{color:#EAF1FA;font-weight:650;margin:6px 0}
+/* Topbar / avatar */
+.topbar{align-items:center}
+.avatar{display:grid;place-items:center;width:42px;height:42px;padding:0;font-size:17px}
+/* Login */
+.login-story footer{letter-spacing:2.5px;font-size:11px;color:#8FA3BC;font-weight:700}
+.demo{border-radius:14px}
+.login-error{font-weight:600}
+/* Dialog / toast / misc */
+dialog{border:none}
+#toast{box-shadow:var(--shadow-md);font-weight:600}
+.note{border-radius:12px}
+.bar{height:9px}
+.list-item:last-child{border-bottom:none}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#B9C9DE;border-radius:8px;border:2px solid #F4F7FB}::-webkit-scrollbar-track{background:transparent}
+/* Responsive */
+@media(max-width:700px){
+ .logo-mark{width:36px;height:36px}.brand{font-size:21px}
+ .sidebar{border-right:none;border-bottom:3px solid var(--gold)}
+ .card{padding:18px}.main{padding:18px 14px}
+ .topbar{gap:10px}.profile{gap:8px}
+ button{padding:10px 15px}
+ td,th{padding:11px 9px}
+}
