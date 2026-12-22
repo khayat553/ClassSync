@@ -123,3 +123,72 @@ dialog{border:none}
  button{padding:10px 15px}
  td,th{padding:11px 9px}
 }
+
+/* ===== ClassSync ROYAL premium redesign (22 Dec 2026) — logo 5: students-circle sync, royal blue/purple/gold on deep navy ===== */
+:root{--navy:#0B1026;--navy2:#141B3D;--royal:#3B2FBF;--violet:#7C3AED;--royal-blue:#2563EB;--gold:#C9A227;--gold-2:#E8C766;--ink:#101736;--muted:#5D6785;--line:#DFE3F2;--paper:#F5F6FC;--mint:#E9E7FB;--green:#4338CA;--emerald:#6366F1;--shadow-sm:0 2px 6px #141B3D12,0 10px 30px #3B2FBF14;--shadow-md:0 14px 40px #141B3D24,0 4px 14px #7C3AED1F;--radius:18px}
+body{background:radial-gradient(1100px 520px at 85% -10%,#7C3AED1F,transparent 60%),radial-gradient(900px 480px at -10% 0%,#2563EB1A,transparent 55%),linear-gradient(180deg,#EEF0FA,#F8F9FD 340px);color:var(--ink)}
+h1,h2,h3{font-family:Georgia,"Playfair Display","Times New Roman",serif;color:var(--navy);letter-spacing:-.3px}
+h1{font-weight:700}h2{font-weight:700}
+::selection{background:#E8C76666;color:var(--navy)}
+.eyebrow{color:var(--gold);letter-spacing:3px}
+.muted,small{color:var(--muted)}
+/* Logo image */
+.logo-mark{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold-2);box-shadow:0 6px 18px #00000055,0 0 0 3px #C9A22733}
+.logo-hero{width:190px;height:190px;border-radius:50%;object-fit:cover;border:3px solid var(--gold-2);box-shadow:0 22px 55px #00000088,0 0 60px #7C3AED55}
+.brand{font-family:Georgia,"Playfair Display",serif;font-size:27px;letter-spacing:.2px;color:#fff}
+.brand span{background:linear-gradient(90deg,var(--gold-2),#F5E2A0);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Sidebar — royal navy/violet with gold edge */
+.sidebar{background:linear-gradient(185deg,#0B1026 0%,#1B1650 55%,#2A1B6E 100%);border-right:3px solid var(--gold);box-shadow:8px 0 32px #0B102640;color:#D8DCF5}
+.sidebar small{color:#A7ADD6}
+.nav{color:#B9BEE3;border-radius:12px;padding:12px 16px}
+.nav:hover{background:#FFFFFF14;color:#fff}
+.nav.active{background:linear-gradient(90deg,#C9A22733,#7C3AED40);color:#fff;box-shadow:inset 3px 0 0 var(--gold-2),0 4px 16px #00000033;font-weight:700}
+.side-bottom{border-top:1px solid #C9A22744}
+.side-bottom p{color:#fff}.side-bottom small{color:#C9A227;letter-spacing:2px}
+/* Topbar / avatar */
+.topbar{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),#7C3AED55,transparent) 1}
+.avatar{background:linear-gradient(135deg,var(--royal),var(--violet));border:2px solid var(--gold-2);color:#fff;box-shadow:0 4px 14px #7C3AED44}
+/* Buttons — royal gradient + gold sheen */
+button{background:linear-gradient(135deg,var(--royal-blue),var(--royal) 55%,var(--violet));border-radius:12px;box-shadow:0 6px 20px #3B2FBF40,inset 0 1px 0 #FFFFFF33;padding:12px 20px;font-weight:650}
+button:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 10px 26px #3B2FBF55}
+button.secondary{background:#ECEAF9;color:var(--navy);box-shadow:inset 0 0 0 1px #D5D0F2}
+button.secondary:hover{background:#DFDBF7}
+button.danger{background:linear-gradient(135deg,#B91C1C,#7F1D1D)}
+button.link{color:var(--royal);box-shadow:none;background:none}
+/* Forms */
+input,select,textarea{border:1px solid #C9CFF0;border-radius:12px;background:#FCFCFF}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px #7C3AED2E}
+label{color:var(--navy);font-weight:650}
+/* Glass cards */
+.card{background:linear-gradient(160deg,#FFFFFFF2,#F7F7FDE6);backdrop-filter:blur(8px);border:1px solid #E3E0F7;border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:#C9A22766}
+.stat-value{font-family:Georgia,serif;background:linear-gradient(90deg,var(--navy),var(--royal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.course-code{color:var(--gold);letter-spacing:1.4px;text-transform:uppercase}
+.badge{background:linear-gradient(90deg,#ECE9FD,#F7ECD2);color:var(--royal);border:1px solid #D5CFF5;font-weight:700}
+.badge.warn{background:#FCF0D7;color:#8A5B12;border-color:#EED9A8}
+.bar{background:#E6E4F7}.bar span{background:linear-gradient(90deg,var(--royal-blue),var(--violet),var(--gold-2))}
+progress{accent-color:var(--violet)}
+.note{background:linear-gradient(135deg,#FBF3DC,#ECE9FD);border-left:4px solid var(--gold);border-radius:12px}
+/* Tables */
+.table-wrap{border:1px solid #E3E0F7;border-radius:14px;box-shadow:var(--shadow-sm)}
+thead th{background:linear-gradient(90deg,var(--navy),#241A63);color:#F5E2A0;letter-spacing:1.2px}
+tbody tr:nth-child(even){background:#F7F7FD}
+tbody tr:hover{background:#FBF3DC}
+td,th{border-bottom:1px solid #ECEAF7}
+/* Login — royal hero */
+.login-story{background:radial-gradient(900px 560px at 18% 8%,#3B2FBF66,transparent 60%),radial-gradient(700px 500px at 90% 90%,#C9A22733,transparent 55%),linear-gradient(165deg,#0B1026,#1B1650 60%,#2A1B6E);color:#ECECFB}
+.login-story h1{color:#fff;font-size:58px;line-height:1.14}
+.login-story p{color:#C3C7EA;font-size:16.5px}
+.login-story footer{color:var(--gold-2);letter-spacing:3px}
+.orbit{width:270px;height:270px;border:1px dashed #C9A22788;background:radial-gradient(circle,#7C3AED40,transparent 70%);box-shadow:0 0 80px #7C3AED33 inset}
+.login-form{background:radial-gradient(700px 420px at 80% 0%,#7C3AED14,transparent 60%),#FBFBFE}
+.login-form .card{background:transparent;border:none;box-shadow:none;backdrop-filter:none}
+.login-form .card:hover{transform:none;box-shadow:none;border:none}
+.demo{border:1px dashed #C9A22799;background:linear-gradient(135deg,#FFFBEF,#F3F0FE);border-radius:14px}
+#toast{background:linear-gradient(135deg,var(--navy),#241A63);border:1px solid var(--gold);color:#fff}
+dialog{border-radius:20px;box-shadow:0 30px 80px #0B102655}
+dialog::backdrop{background:#0B1026B3;backdrop-filter:blur(3px)}
+a{color:var(--royal)}
+:focus-visible{outline:3px solid var(--gold-2);outline-offset:3px}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--royal),var(--violet));border-radius:8px;border:2px solid #F5F6FC}
+@media(max-width:700px){.logo-mark{width:38px;height:38px}.brand{font-size:22px}.sidebar{border-right:none;border-bottom:3px solid var(--gold)}.login-story h1{font-size:34px}}

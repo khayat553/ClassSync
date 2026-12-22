@@ -3,7 +3,7 @@ import {startCamera,stopCamera,capture} from './camera.js';
 let user,courses=[],view='overview',courseId;
 const root=document.querySelector('#root'),modal=document.querySelector('#modal');
 const teacher=()=>user?.role==='teacher';
-const logoMark=(cls='logo-mark')=>`<svg class="${cls}" viewBox="0 0 64 64" role="img" aria-label="ClassSync logo" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="csbgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16406B"/><stop offset="1" stop-color="#0A192F"/></linearGradient><linearGradient id="csgoldx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4C766"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#csbgx)" stroke="#C9A227" stroke-width="2"/><path d="M46.5 21.5 A16 16 0 1 0 48 38" fill="none" stroke="url(#csgoldx)" stroke-width="5" stroke-linecap="round"/><path d="M52 14 L47.5 23 L40 18.5 Z" fill="#C9A227"/><path d="M22 33.5 L29.5 41 L43 25" fill="none" stroke="#10B981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const logoMark=(cls='logo-mark')=>`<img class="${cls}" src="/static/logo.webp" alt="ClassSync logo" width="42" height="42">`;
 const pill=(text,warn=false)=>`<span class="badge ${warn?'warn':''}">${esc(text)}</span>`;
 function openModal(html){stopCamera();document.querySelector('#modal-content').innerHTML=html;document.querySelector('#modal-content').scrollTop=0;if(!modal.open)modal.showModal();}
 function closeModal(){stopCamera();modal.close();}
