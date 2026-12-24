@@ -5,6 +5,17 @@ Updated daily.
 
 ---
 
+## 2026-12-24 — FYP documentation corrected to exact BinSense reference layout (44 pages)
+- On 23 December 2026 night, after Khayat directed fixing the documentation against the supervisor's voice instructions and the reference chapter structure, the same FYP documentation PDF/DOCX files were corrected in place to the BinSense reference layout plus supervisor format, now 44 pages (superseding the 41-page version noted below): exact reference title page (FG Degree College logo, group members leader first, advisor Mr. Nabeel Afzal), chapter divider pages, reference-style clickable table of contents (49 entries, chapters/sections only), Executive Summary reduced to 3 sections, proper diagram figures, and grading timing updated to the 58-second budget.
+- Chapters are 1–4 plus Software Design Specification as chapter 5 for now; the cost-analysis chapter is to be written and inserted in the final 8th-semester 9-chapter version. No declaration/acknowledgement/abstract/lists/references/appendices, because the reference has none.
+- Next/blockers: laptop installation of the client/server, royal UI and fast-grading patches and a timed grading retest under 1 minute are still unconfirmed; live whole-class photo test and measured face-recognition accuracy still pending, not claimed.
+
+## 2026-12-23 — Royal UI/logo, supervisor-format documentation and fast grading patch
+- On 22 December 2026 night Khayat chose logo option 5 (students in a sync circle) and a premium royal professional interface was implemented in the client/ frontend (navy/royal gradient/gold, logo on login page, sidebar and favicon; visual change only, no logic changed) and pushed to GitHub (commit 830dd0e). Laptop installation of the client/server and royal UI patches is not yet confirmed.
+- FYP documentation rebuilt in place (same PDF/DOCX) on 23 December 2026 to the supervisor format: FG Degree College logo title page, 5 chapters for now (cost-analysis chapter to be inserted in the final 8th-semester 9-chapter version), Times New Roman headings 16/body 14, left margin 1.5in and others 1in, clickable table of contents, now 41 pages.
+- A laptop grading run succeeded on 23 December 2026 but took about 415 seconds (old UI still visible). Khayat requires grading in max 1 minute, so a fast-grading patch was prepared with a hard 58-second budget and no fabricated grade on timeout (76 passed, 1 skipped), pushed to GitHub as commit f4c2aff, with the patch zip ready for the laptop.
+- Next/blockers: install the client/server, royal UI and fast-grading patches on the laptop and retest grading timed under 1 minute; live whole-class photo test and measured face-recognition accuracy still pending, not claimed.
+
 ## 2026-12-22 — Audit hardening, ClassSync rebrand and facial pose tolerance (work of 21 Dec night)
 - Full audit/best-version pass on 21 December 2026: synthetic fixture dataset, 16 new edge/stress tests, a flaky race fixed and a clean security check — 70 passed, 0 failed, 1 skipped. Khayat copied the patch into his laptop smart-ta folder and his screenshot showed the server running with Assessment Studio open; the audit fixes and test suite were pushed to GitHub as commit eeae24c5.
 - Smart TA interface redesigned to ClassSync navy/gold branding (templates/static only; demo smartta.test logins and the instance/smart_ta.db name deliberately kept), still 70 tests passing.
