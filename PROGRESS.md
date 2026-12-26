@@ -5,6 +5,12 @@ Updated daily.
 
 ---
 
+## 2026-12-26 — Grading made teacher-style (ChatGPT-type behaviour, local model)
+- Khayat asked for ChatGPT-type grading and maximum accuracy. `server/grading.py` prompt rewritten teacher-style: concept-coverage marking bands, partial marks, paraphrases count, relevant theory answer never zero for missing example/short length/grammar, teacher cap is a ceiling not a zero, feedback states what was correct plus the main missing point. `key_concepts` are now sent to the model, and a no-zero validation guard rejects a 0 mark for a relevant answer and retries instead of releasing it; no grade is ever fabricated and the 58-second budget is unchanged.
+- Testing/accuracy run: full suite **76 passed, 1 skipped** (verified again in a clean venv). Face thresholds verified (auto-mark >= 0.50, margin >= 0.08, 0.40-0.50 possible match for teacher review); synthetic embedding benchmark only, live class-photo accuracy still unproven and not claimed.
+- No cloud API, key or cost added: local qwen2.5:7b + this prompt is the best offline path; true ChatGPT cloud quality would need an API key, internet, per-call cost and sending student answers to a third party.
+- Next/blockers: install the grading patch on the laptop, restart, test with qwen2.5:7b and share the released-grade screenshot with timing; live class-photo test still pending.
+
 ## 2026-12-24 — FYP documentation corrected to exact BinSense reference layout (44 pages)
 - On 23 December 2026 night, after Khayat directed fixing the documentation against the supervisor's voice instructions and the reference chapter structure, the same FYP documentation PDF/DOCX files were corrected in place to the BinSense reference layout plus supervisor format, now 44 pages (superseding the 41-page version noted below): exact reference title page (FG Degree College logo, group members leader first, advisor Mr. Nabeel Afzal), chapter divider pages, reference-style clickable table of contents (49 entries, chapters/sections only), Executive Summary reduced to 3 sections, proper diagram figures, and grading timing updated to the 58-second budget.
 - Chapters are 1–4 plus Software Design Specification as chapter 5 for now; the cost-analysis chapter is to be written and inserted in the final 8th-semester 9-chapter version. No declaration/acknowledgement/abstract/lists/references/appendices, because the reference has none.
