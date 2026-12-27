@@ -31,7 +31,12 @@ import time
 
 log = logging.getLogger('classsync.grading')
 
-DEFAULT_MODEL = 'llama3.2:3b'   # installed on Khayat's laptop
+DEFAULT_MODEL = 'llama3.2:3b'   # fallback only; see _pick_model
+# Accuracy order, all laptop-sized. qwen2.5:7b first: proven on Khayat's
+# laptop and fast enough for the 58s budget. qwen3:8b is newer/better on
+# paper but untested for timing here, so it is used only if qwen2.5:7b
+# is absent. Env OLLAMA_MODEL always wins.
+MODEL_PREFERENCE = ('qwen2.5:7b', 'qwen3:8b', 'qwen3:4b', 'llama3.2:3b')
 REQUEST_TIMEOUT = 58            # hard ~1-minute budget (Khayat, 2026-12-23:
                                 # live run took 415s at num_predict=2048).
                                 # Both attempts share this deadline.
@@ -159,7 +164,24 @@ def _evidence_grounded(quote, answer):
     return matched / len(qtokens) >= 0.85
 
 
-def _validate_items(items, questions, answers):
+def _cap_for(q, answer, instructions=''):
+    """Deterministic teacher cap, e.g. 'no example = max 6'. Returns the
+    ceiling or None. Only example-conditional caps and explicit 'cap at N'
+    are enforced in code; other wording stays with the model prompt."""
+    text = ((instructions or '') + ' ' + q.get('rubric', '')).lower()
+    m = re.search(r'(?:cap(?:ped)?(?:\s+at)?|max(?:imum)?(?:\s+marks?)?(?:\s+of)?|no more than)\s*(\d+(?:\.\d+)?)', text)
+    if not m:
+        return None
+    cap = float(m.group(1))
+    if cap >= q.get('max_marks', 10):
+        return None
+    if 'example' in text:
+        has_example = bool(re.search(r'\b(example|e\.g\.?|for instance|such as)\b', answer.lower()))
+        return None if has_example else cap
+    return cap if 'cap' in text else None
+
+
+def _validate_items(items, questions, answers, instructions=''):
     import math
     if not isinstance(items, list) or len(items) != len(questions):
         raise ValueError(f'Wrong number of grading results (got {len(items) if isinstance(items, list) else type(items).__name__}, expected {len(questions)}).')
@@ -189,10 +211,22 @@ def _validate_items(items, questions, answers):
         # substantial reference vocabulary) must not be zeroed by a small
         # model missing an example/length. Rejecting triggers the retry
         # with a correction note; it never invents a mark itself.
+        if mark and not answer.strip():
+            raise ValueError('Marks awarded for an empty answer; empty answers get zero.')
         if mark == 0 and answer.strip():
             check = check_written(q, answer)
-            if check['matched'] or check['reference_word_overlap'] >= 15:
+            # Relevance: matched concept, reference overlap, or shared
+            # question vocabulary (paraphrased theory with no key_concepts).
+            qwords = {w for w in tokens(q.get('prompt', '')) if len(w) > 3}
+            shared = len(qwords & set(tokens(answer)))
+            if check['matched'] or check['reference_word_overlap'] >= 15 or shared >= 2:
                 raise ValueError('Zero mark for a relevant answer; award partial marks for correct concepts shown (a cap is a ceiling, not a zero).')
+        if mark is not None:
+            cap = _cap_for(q, answer, instructions)
+            if cap is not None and mark > cap:
+                log.info('clamping mark %s to teacher cap %s', mark, cap)
+                mark = cap
+            mark = round(mark * 2) / 2  # teacher-style half marks
         kept = [x for x in evidence if _evidence_grounded(x, answer)]
         if len(kept) != len(evidence):
             log.warning('dropped %s ungrounded evidence quote(s) for a question (kept %s of %s)',
@@ -209,6 +243,22 @@ def _clip(value, limit):
         return value
     head = limit * 2 // 3
     return value[:head] + ' ...[trimmed]... ' + value[-(limit-head):]
+
+
+def _pick_model(base):
+    """Best installed grading model via /api/tags (2s cap, inside budget).
+    Falls back to DEFAULT_MODEL if Ollama/tags is unreachable; the chat
+    call then surfaces the real error."""
+    import json, urllib.request
+    try:
+        with urllib.request.urlopen(base + '/api/tags', timeout=2) as r:
+            installed = {m.get('name', '') for m in json.load(r).get('models', [])}
+        for name in MODEL_PREFERENCE:
+            if name in installed or (name + ':latest') in installed:
+                return name
+    except Exception:
+        pass
+    return DEFAULT_MODEL
 
 
 def suggest(questions, answers, instructions='', syllabus='', provider='offline'):
@@ -233,8 +283,8 @@ def suggest(questions, answers, instructions='', syllabus='', provider='offline'
     if provider != 'ollama':
         raise ValueError('Unsupported grading engine.')
 
-    model = os.environ.get('OLLAMA_MODEL', DEFAULT_MODEL)
     base = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
+    model = os.environ.get('OLLAMA_MODEL') or _pick_model(base)
     material = _relevant_material(syllabus, questions)
     def build(compact=False):
         qs = []
@@ -268,7 +318,7 @@ def suggest(questions, answers, instructions='', syllabus='', provider='offline'
         num_ctx = 2048 if len(content) < 3500 else 4096
         payload = {'model': model, 'keep_alive': '30m',
                    'messages': [{'role': 'system', 'content': _SYSTEM}, {'role': 'user', 'content': content}],
-                   'stream': False, 'format': 'json',
+                   'stream': False, 'format': 'json', 'think': False,  # qwen3 thinking would blow the 58s budget
                    'options': {'temperature': 0, 'top_k': 1, 'num_predict': predict, 'num_ctx': num_ctx}}
         request = urllib.request.Request(base + '/api/chat', data=json.dumps(payload).encode(),
                                          headers={'Content-Type': 'application/json'})
@@ -282,7 +332,7 @@ def suggest(questions, answers, instructions='', syllabus='', provider='offline'
             if raw.get('done_reason') == 'length':
                 raise ValueError('Model output stopped at the generation-length limit (done_reason=length).')
             items = json.loads(raw['message']['content'])['questions']
-            rows = _validate_items(items, questions, answers)
+            rows = _validate_items(items, questions, answers, instructions)
             elapsed = round(time.monotonic() - started, 1)
             log.info('grading ok model=%s elapsed=%ss eval_count=%s', model, elapsed, raw.get('eval_count'))
             total = sum(row['max_marks'] for row in rows)

@@ -5,6 +5,12 @@ Updated daily.
 
 ---
 
+## 2026-12-27 — Grading accuracy run: qwen auto-selected, cap enforced
+- Overall run: full suite **86 passed, 1 skipped** (10 new grading-accuracy tests). Real defects fixed in `server/grading.py`: default model was still llama3.2:3b, so grading now auto-picks the best installed model via Ollama `/api/tags` (qwen2.5:7b first, then qwen3:8b/4b, llama fallback; `OLLAMA_MODEL` still wins) and sends `think: false` so a thinking model cannot blow the 58-second budget.
+- Accuracy guards: empty answer can no longer receive marks; teacher cap (e.g. 'no example = max 6') is now enforced in code as a ceiling and lifted when an example is present; no-zero guard also covers paraphrased theory sharing question vocabulary; marks rounded to teacher-style half marks. No grade is fabricated; 58s budget unchanged.
+- Ollama update check (27 Dec): latest stable reported v0.40.26 (24 Dec 2026); qwen3:8b (5.2 GB) is the newer same-class model vs qwen2.5:7b (4.7 GB) — not downloaded (laptop storage), qwen2.5:7b stays the grading model until qwen3 timing is tested on the laptop.
+- Next/blockers: install patch on laptop, update Ollama app if below 0.40.26, timed qwen grading retest + screenshot still pending; live accuracy not claimed.
+
 ## 2026-12-26 — Grading made teacher-style (ChatGPT-type behaviour, local model)
 - Khayat asked for ChatGPT-type grading and maximum accuracy. `server/grading.py` prompt rewritten teacher-style: concept-coverage marking bands, partial marks, paraphrases count, relevant theory answer never zero for missing example/short length/grammar, teacher cap is a ceiling not a zero, feedback states what was correct plus the main missing point. `key_concepts` are now sent to the model, and a no-zero validation guard rejects a 0 mark for a relevant answer and retries instead of releasing it; no grade is ever fabricated and the 58-second budget is unchanged.
 - Testing/accuracy run: full suite **76 passed, 1 skipped** (verified again in a clean venv). Face thresholds verified (auto-mark >= 0.50, margin >= 0.08, 0.40-0.50 possible match for teacher review); synthetic embedding benchmark only, live class-photo accuracy still unproven and not claimed.
