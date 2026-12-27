@@ -72,3 +72,34 @@ def test_suggest_picks_qwen_and_think_off(monkeypatch):
     assert FakeOllama.seen['think'] is False
     assert out['questions'][0]['suggested_marks'] == 6
     assert elapsed < 58
+
+def test_fast2_payload_small(monkeypatch):
+    srv = HTTPServer(('127.0.0.1', 0), FakeOllama)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.delenv('OLLAMA_MODEL', raising=False)
+    monkeypatch.setenv('OLLAMA_URL', f'http://127.0.0.1:{srv.server_address[1]}')
+    grading.suggest([Q], [THEORY], 'No example = max 6', provider='ollama')
+    srv.shutdown()
+    opts = FakeOllama.seen['options']
+    assert opts['num_predict'] == 128          # was 208 live timeout
+    assert opts['num_ctx'] == 1024             # was 2048
+    assert FakeOllama.seen['keep_alive'] == '30m'
+    assert len(FakeOllama.seen['messages'][0]['content']) < 900  # short system
+
+def test_timeout_single_attempt(monkeypatch):
+    import urllib.request, io
+    calls = {'post': 0}
+    class Resp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+    def fake_urlopen(req, timeout=None):
+        url = req.full_url if hasattr(req, 'full_url') else req
+        if url.endswith('/api/tags'):
+            return Resp(json.dumps({'models': [{'name': 'qwen2.5:7b'}]}).encode())
+        calls['post'] += 1
+        raise TimeoutError('timed out')
+    monkeypatch.setattr(urllib.request, 'urlopen', fake_urlopen)
+    monkeypatch.delenv('OLLAMA_MODEL', raising=False)
+    with pytest.raises(ValueError, match='No grades were changed'):
+        grading.suggest([Q], [THEORY], provider='ollama')
+    assert calls['post'] == 1   # no second full attempt after timeout

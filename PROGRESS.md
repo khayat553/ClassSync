@@ -5,6 +5,12 @@ Updated daily.
 
 ---
 
+## 2026-12-27 — Grading speed fix after live qwen timeouts
+- Live laptop test: qwen2.5:7b selected correctly but timed out at 61.5s, retry 72.1s (prompt 963 chars, num_predict=208, num_ctx=2048). No grade fabricated; answers stayed saved.
+- Speed fix in `server/grading.py`: system prompt cut to ~750 chars, reasoning max 15 words, evidence always [], num_predict 128 for one question (was 208), num_ctx 1024 for typical prompts (was 2048), material cap 300 chars, keep_alive 30m kept. Timeout/slow failure no longer triggers a second full attempt; retry only for fast validation errors. Marking bands, cap ceiling, no-zero and empty-answer guards unchanged.
+- Tests: grading accuracy file 12 passed (2 new: fast payload, single-attempt timeout); full suite 87 passed, 1 skipped, 1 known Ollama-absent race that passes alone.
+- Next: install FAST2 patch on laptop, retry grading on the same submission, confirm under 60s with marks screenshot; live timing not yet claimed.
+
 ## 2026-12-27 — Grading accuracy run: qwen auto-selected, cap enforced
 - Overall run: full suite **86 passed, 1 skipped** (10 new grading-accuracy tests). Real defects fixed in `server/grading.py`: default model was still llama3.2:3b, so grading now auto-picks the best installed model via Ollama `/api/tags` (qwen2.5:7b first, then qwen3:8b/4b, llama fallback; `OLLAMA_MODEL` still wins) and sends `think: false` so a thinking model cannot blow the 58-second budget.
 - Accuracy guards: empty answer can no longer receive marks; teacher cap (e.g. 'no example = max 6') is now enforced in code as a ceiling and lifted when an example is present; no-zero guard also covers paraphrased theory sharing question vocabulary; marks rounded to teacher-style half marks. No grade is fabricated; 58s budget unchanged.
