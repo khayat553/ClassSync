@@ -5,6 +5,12 @@ Updated daily.
 
 ---
 
+## 2026-12-28 — Grading warm-up (FAST3) pushed; Render deploy config and frontend screenshots
+- Grading speed FAST3 (prepared 27 Dec night, pushed with this update): Ollama model warm-up at server start in the background (best-effort, `server/app.py` calls `grading.warmup()`) so the first grading is not a cold load — the live first run had timed out at 61.5s — plus a 10-minute model-pick cache in `server/grading.py`. FAST2 caps kept (num_predict=128, num_ctx=1024). Tests: 88 passed, 1 skipped. Live laptop timing under 1 minute still to verify; no grade is fabricated on timeout.
+- Render free deploy config added and pushed earlier today (commit 825559f): `render.yaml`, `Procfile` and `DEPLOY_RENDER.md` for a live demo deploy from this repo. Honest limits noted in that file: SQLite demo data is ephemeral, Ollama grading and facial attendance do not run on the cloud demo, grading stays on the laptop.
+- Nine real frontend screenshots of the current interface were captured today (login, teacher dashboard, courses, attendance, attendance session, assessment studio, grading submissions, student dashboard, student assessments).
+- Next/blockers: install FAST3 patch on the laptop, restart so the model warms up, retry grading on the same submission and confirm under 60s with a marks screenshot; live class-photo test still pending, accuracy not claimed.
+
 ## 2026-12-27 — Grading speed fix after live qwen timeouts
 - Live laptop test: qwen2.5:7b selected correctly but timed out at 61.5s, retry 72.1s (prompt 963 chars, num_predict=208, num_ctx=2048). No grade fabricated; answers stayed saved.
 - Speed fix in `server/grading.py`: system prompt cut to ~750 chars, reasoning max 15 words, evidence always [], num_predict 128 for one question (was 208), num_ctx 1024 for typical prompts (was 2048), material cap 300 chars, keep_alive 30m kept. Timeout/slow failure no longer triggers a second full attempt; retry only for fast validation errors. Marking bands, cap ceiling, no-zero and empty-answer guards unchanged.
@@ -135,3 +141,6 @@ Browser testing works using project Playwright 1.51.0 with its installed Chromiu
 ## 22 December 2026
 
 - Restructured into client/ (frontend: templates, static) and server/ (backend: Python modules, tests) folders. Flask template/static folders, seed/importer paths and docs updated; instance/, data/ and models/ stay at project root so the existing database keeps working. Test suite: 76 passed, 1 skipped. Includes the ClassSync navy/gold rebrand and facial pose-tolerance improvements from 21 Dec.
+
+## 27 December 2026 (night)
+- Grading speed: Ollama model warmup at server start (background, best-effort) so the first grading is not a cold load (live first run timed out at 61.5s), plus 10-minute model-pick cache. FAST2 caps kept (num_predict=128, num_ctx=1024). Tests: 88 passed, 1 skipped. Live laptop timing still to verify.

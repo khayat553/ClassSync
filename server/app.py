@@ -477,4 +477,5 @@ def create_app(config=None):
 
 if __name__=='__main__':
     from waitress import serve
+    grading.warmup()  # preload Ollama model so first grading is not cold
     serve(create_app(),host=os.environ.get('HOST','127.0.0.1'),port=int(os.environ.get('PORT','8000')),threads=4)

@@ -253,8 +253,45 @@ def _pick_model(base):
                 return name
     except Exception:
         pass
+    return None  # unreachable/unknown: caller falls back, never cached
+
+
+_MODEL_CACHE = {'name': None, 'at': 0.0}
+
+def _cached_model(base):
+    import os
+    env = os.environ.get('OLLAMA_MODEL')
+    if env:
+        return env
+    if _MODEL_CACHE['name'] and time.monotonic() - _MODEL_CACHE['at'] < 600:
+        return _MODEL_CACHE['name']
+    name = _pick_model(base)
+    if name:
+        _MODEL_CACHE.update(name=name, at=time.monotonic())
+        return name
     return DEFAULT_MODEL
 
+def warmup():
+    """Load grading model into Ollama memory at server start (background).
+    Live 2026-12-27: first grading timed out 61.5s mostly on cold model
+    load; warming at startup keeps first real grading inside 58s.
+    Best-effort only: never blocks or breaks server start."""
+    import json, os, threading, urllib.request
+    def run():
+        try:
+            base = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
+            model = _cached_model(base)
+            payload = {'model': model, 'keep_alive': '30m', 'stream': False,
+                       'messages': [{'role': 'user', 'content': 'hi'}],
+                       'options': {'num_predict': 1, 'num_ctx': 512}}
+            req = urllib.request.Request(base + '/api/chat', data=json.dumps(payload).encode(),
+                                         headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                r.read()
+            log.info('grading model warmed model=%s', model)
+        except Exception as exc:
+            log.info('grading warmup skipped: %s', exc)
+    threading.Thread(target=run, daemon=True, name='grading-warmup').start()
 
 def suggest(questions, answers, instructions='', syllabus='', provider='offline'):
     """Local LLM evaluates meaning; offline mode remains explicitly a review aid."""
@@ -279,7 +316,7 @@ def suggest(questions, answers, instructions='', syllabus='', provider='offline'
         raise ValueError('Unsupported grading engine.')
 
     base = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
-    model = os.environ.get('OLLAMA_MODEL') or _pick_model(base)
+    model = _cached_model(base)
     material = _relevant_material(syllabus, questions)
     def build(compact=False):
         qs = []
