@@ -293,6 +293,64 @@ def warmup():
             log.info('grading warmup skipped: %s', exc)
     threading.Thread(target=run, daemon=True, name='grading-warmup').start()
 
+def _cloud_config():
+    """OpenAI-compatible cloud config from env only. Free tiers:
+    GROQ_API_KEY -> Groq llama-3.3-70b-versatile (fast, strong)
+    GEMINI_API_KEY -> Gemini 2.5 Flash (OpenAI-compatible endpoint)
+    Generic override: CLOUD_API_KEY + CLOUD_BASE_URL + CLOUD_MODEL."""
+    import os
+    key = os.environ.get('CLOUD_API_KEY') or os.environ.get('GROQ_API_KEY') or os.environ.get('GEMINI_API_KEY')
+    if not key:
+        return None
+    if os.environ.get('CLOUD_BASE_URL'):
+        base = os.environ['CLOUD_BASE_URL'].rstrip('/')
+        model = os.environ.get('CLOUD_MODEL', 'llama-3.3-70b-versatile')
+        name = 'cloud'
+    elif os.environ.get('GROQ_API_KEY') and not os.environ.get('CLOUD_API_KEY'):
+        base, model, name = 'https://api.groq.com/openai/v1', os.environ.get('CLOUD_MODEL','llama-3.3-70b-versatile'), 'groq'
+    else:
+        base, model, name = 'https://generativelanguage.googleapis.com/v1beta/openai', os.environ.get('CLOUD_MODEL','gemini-2.5-flash'), 'gemini'
+    return {'key': key, 'base': base, 'model': model, 'name': name}
+
+def _cloud_grade(cfg, user_content, build, questions, answers, instructions, num_predict):
+    """Same prompt/guards as Ollama; cloud model is far stronger/faster.
+    45s timeout, one validation retry, never fabricates a grade."""
+    import json, urllib.request, urllib.error
+    started = time.monotonic(); last = None
+    for attempt in (1, 2):
+        content = user_content if attempt == 1 else build(compact=True) + ('\nCORRECTION: previous output rejected: ' + str(last)[:200] + ' JSON only.')
+        payload = {'model': cfg['model'], 'temperature': 0,
+                   'max_tokens': max(256, num_predict * 2),
+                   'response_format': {'type': 'json_object'},
+                   'messages': [{'role': 'system', 'content': _SYSTEM},
+                                {'role': 'user', 'content': content}]}
+        req = urllib.request.Request(cfg['base'] + '/chat/completions',
+            data=json.dumps(payload).encode(),
+            headers={'Content-Type': 'application/json',
+                     'Authorization': 'Bearer ' + cfg['key']})
+        try:
+            remaining = 45 - (time.monotonic() - started)
+            if remaining < 5:
+                raise TimeoutError('cloud grading exceeded 45s budget')
+            with urllib.request.urlopen(req, timeout=remaining) as r:
+                raw = json.load(r)
+            items = json.loads(raw['choices'][0]['message']['content'])['questions']
+            rows = _validate_items(items, questions, answers, instructions)
+            total = sum(row['max_marks'] for row in rows)
+            score = round(100 * sum(row['suggested_marks'] for row in rows) / total, 1) if all(row['suggested_marks'] is not None for row in rows) else None
+            log.info('cloud grading ok provider=%s model=%s elapsed=%ss', cfg['name'], cfg['model'], round(time.monotonic()-started,1))
+            return {'provider': cfg['name'], 'questions': rows, 'suggested_score': score,
+                    'grading_instructions': instructions,
+                    'notice': 'Automatically graded with the teacher instructions and released to the student. Teacher correction is optional.'}
+        except Exception as exc:
+            last = exc
+            elapsed = time.monotonic() - started
+            log.exception('cloud grading attempt %s failed provider=%s model=%s', attempt, cfg['name'], cfg['model'])
+            if attempt == 2 or isinstance(exc, TimeoutError) or elapsed > 30:
+                raise ValueError(f"Cloud AI grading failed: {type(exc).__name__}: {exc} (provider={cfg['name']}, model={cfg['model']}). No grades were changed.") from exc
+    raise ValueError('Cloud AI grading failed. No grades were changed.')
+
+
 def suggest(questions, answers, instructions='', syllabus='', provider='offline'):
     """Local LLM evaluates meaning; offline mode remains explicitly a review aid."""
     import json, os, urllib.request, urllib.error
@@ -312,8 +370,15 @@ def suggest(questions, answers, instructions='', syllabus='', provider='offline'
         score = round(100 * sum(row['suggested_marks'] for row in rows) / total, 1) if all(row['suggested_marks'] is not None for row in rows) else None
         return {'provider': 'offline', 'questions': rows, 'suggested_score': score, 'grading_instructions': instructions,
                 'notice': 'Offline evidence aid: word matching does not evaluate meaning. Use local AI to apply overall instructions, or review manually. No grade is published.'}
-    if provider != 'ollama':
+    if provider not in ('ollama','cloud','auto'):
         raise ValueError('Unsupported grading engine.')
+    # Cloud (ChatGPT-type) grading 2026-12-28: Groq/Gemini free tiers via
+    # OpenAI-compatible API. Key ONLY from env, never in code/repo.
+    # auto = cloud if a key is set, else local Ollama.
+    cloud = _cloud_config()
+    if provider == 'cloud' and not cloud:
+        raise ValueError('Cloud grading not configured: set GROQ_API_KEY or GEMINI_API_KEY (free) and restart. No grades were changed.')
+    use_cloud = bool(cloud) and provider in ('cloud','auto')
 
     base = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
     model = _cached_model(base)
@@ -339,6 +404,13 @@ def suggest(questions, answers, instructions='', syllabus='', provider='offline'
     # FAST2 2026-12-27: live qwen 61.5s/72.1s at predict=208. Short
     # reasoning + no evidence needs ~60 tokens/question; cap hard.
     num_predict = min(256, 96 + 32 * max(1, len(questions)))
+    if use_cloud:
+        try:
+            return _cloud_grade(cloud, user_content, build, questions, answers, instructions, num_predict)
+        except Exception as exc:
+            if provider == 'cloud':
+                raise
+            log.info('cloud grading failed (%s); falling back to local Ollama', exc)
     last_error = None
     started = time.monotonic()
     for attempt in (1, 2):

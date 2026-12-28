@@ -1,0 +1,11 @@
+ClassSync Cloud Grading (ChatGPT-type) - 2026-12-28
+1. server\grading.py aur server\app.py ko apne project ke server folder mein replace karo.
+2. Free key lo (koi card nahi):
+   Groq (recommended, fast): console.groq.com -> sign in -> API Keys -> Create API Key
+   ya Gemini: aistudio.google.com -> Get API key -> Create API key
+3. PowerShell mein server start karne se pehle key set karo (apni key lagao):
+   $env:GROQ_API_KEY="gsk_..."
+   .\.venv\Scripts\python.exe server\app.py
+   (Gemini ho to $env:GEMINI_API_KEY="...")
+4. Key kisi ko mat bhejo, GitHub par mat dalo. Har naye PowerShell window mein dobara set karna hoga.
+Key set ho to grading cloud se hogi (seconds mein), na ho to purana Ollama chalega.

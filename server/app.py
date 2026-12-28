@@ -384,7 +384,7 @@ def create_app(config=None):
                     {Submission.grading_status:'running',Submission.grading_error:'',Submission.grading_attempts:(sub.grading_attempts or 0)+1},synchronize_session=False)
                 db.commit()
                 try:
-                    result=grading.suggest(json.loads(asm.questions),json.loads(sub.answers),asm.grading_instructions or '',course.syllabus,'ollama')
+                    result=grading.suggest(json.loads(asm.questions),json.loads(sub.answers),asm.grading_instructions or '',course.syllabus,'auto')
                     if result['suggested_score'] is None: raise ValueError('Incomplete grade: the model returned null marks for at least one question, so no grade was released.')
                     feedback='Automatically graded using the teacher instructions and course material.\n'+'\n\n'.join(
                         f"Question {i+1}: {r['suggested_marks']}/{r['max_marks']}\n{r['reasoning']}" for i,r in enumerate(result['questions']))
