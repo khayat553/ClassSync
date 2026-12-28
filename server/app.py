@@ -1,4 +1,4 @@
-import os, json, secrets, time, logging, threading
+import os, json, secrets, time, logging, threading, hashlib, socket, io, base64
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s')
 from pathlib import Path
 from datetime import datetime, timezone, timedelta, date
@@ -28,6 +28,7 @@ def create_app(config=None):
     if config: app.config.update(config)
     engine, factory=connect(app.config['DATABASE_URL']);app.db_factory=factory
     attempts={}
+    capture_tokens={};capture_lock=threading.Lock()
     def fail(message,status=400):
         from flask import abort
         abort(status,description=message)
@@ -36,7 +37,7 @@ def create_app(config=None):
         g.db=factory();g.user=g.db.get(User,session.get('uid')) if session.get('uid') else None
         if g.user and session.get('auth_version')!=g.user.auth_version:
             session.clear();g.user=None
-        if request.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS'):
+        if request.path.startswith('/api/') and not request.path.startswith('/api/capture/') and request.method not in ('GET','HEAD','OPTIONS'):
             token=request.headers.get('X-CSRF-Token','')
             if not session.get('csrf') or not secrets.compare_digest(token,session['csrf']): fail('Invalid CSRF token. Refresh and retry.',403)
     @app.teardown_request
@@ -96,7 +97,7 @@ def create_app(config=None):
         course_access(a.course_id)
         if g.user.role=='student' and not a.published: fail('Assessment not published.',404)
         return a
-    def audit(action,detail): g.db.add(Audit(actor_id=g.user.id,action=action,detail=json.dumps(detail),created_at=datetime.now(timezone.utc).isoformat()))
+    def audit(action,detail,actor_id=None): g.db.add(Audit(actor_id=actor_id if actor_id is not None else g.user.id,action=action,detail=json.dumps(detail),created_at=datetime.now(timezone.utc).isoformat()))
     def user_json(u): return {'id':u.id,'name':u.name,'email':u.email,'role':u.role,'registration':u.registration}
     def attendance_summary(cid,sid):
         enrollment=g.db.scalar(select(Enrollment).where(Enrollment.course_id==cid,Enrollment.student_id==sid))
@@ -106,13 +107,13 @@ def create_app(config=None):
         return {'held':len(ids),'present':present,'percentage':round(100*present/len(ids),1) if ids else None}
     def check_enrolled(cid,sid):
         if not g.db.scalar(select(Enrollment).where(Enrollment.course_id==cid,Enrollment.student_id==sid)): fail('Student is not enrolled in this course.',400)
-    def mark(l,sid,status,method):
+    def mark(l,sid,status,method,actor_id=None):
         check_enrolled(l.course_id,sid)
         row=g.db.scalar(select(Attendance).where(Attendance.lesson_id==l.id,Attendance.student_id==sid))
         if row and method=='face' and (row.status=='present' or row.method=='manual'): fail('Attendance already recorded for this student and session.',409)
         if not row: row=Attendance(lesson_id=l.id,student_id=sid);g.db.add(row)
         row.status=status;row.method=method
-        audit('attendance.recorded',{'lesson':l.id,'student':sid,'status':status,'method':method})
+        audit('attendance.recorded',{'lesson':l.id,'student':sid,'status':status,'method':method},actor_id=actor_id)
     @app.get('/')
     def index(): return render_template('index.html')
     @app.get('/api/health')
@@ -259,12 +260,10 @@ def create_app(config=None):
         if len(scores)>1 and scores[0][0]-scores[1][0]<0.08: fail('Ambiguous match; use manual attendance.',422)
         score,sid=scores[0];mark(l,sid,'present','face');g.db.commit()
         return jsonify(student=g.db.get(User,sid).name,similarity=round(score,3))
-    @app.post('/api/lessons/<int:lid>/class-photo')
-    @auth('teacher')
-    def class_photo(lid):
-        l=lesson_access(lid)
+    def process_class_photo(l,image,source='laptop',actor_id=None):
+        lid=l.id
         if l.closed or l.date!=date.today().isoformat():fail('Scanning requires an open session dated today.')
-        data=faces.class_embeddings(text(body(),'image',16_100_000))
+        data=faces.class_embeddings(image)
         enrolled=list(g.db.scalars(select(Face).join(Enrollment,Enrollment.student_id==Face.student_id).where(Enrollment.course_id==l.course_id,Enrollment.enrolled_on<=l.date)))
         threshold=float(os.environ.get('FACE_THRESHOLD','0.50'));results=[];seen=set()
         for index,detection in enumerate(data['faces'],1):
@@ -281,12 +280,65 @@ def create_app(config=None):
                     existing=g.db.scalar(select(Attendance).where(Attendance.lesson_id==lid,Attendance.student_id==sid))
                     if sid in seen:row.update(status='duplicate',reason='Same student detected more than once.')
                     elif existing and (existing.status=='present' or existing.method=='manual'):row.update(status='already_recorded',reason='Existing '+existing.status+' record kept; use manual correction if needed.')
-                    else:mark(l,sid,'present','face');row.update(status='present',reason='Marked present.')
+                    else:mark(l,sid,'present','face',actor_id=actor_id);row.update(status='present',reason='Marked present.')
                     seen.add(sid)
             results.append(row)
-        audit('attendance.class_photo',{'lesson':lid,'faces':len(results),'marked':sum(r['status']=='present' for r in results)})
+        audit('attendance.class_photo',{'lesson':lid,'faces':len(results),'marked':sum(r['status']=='present' for r in results),'source':source},actor_id=actor_id)
         g.db.commit()
-        return jsonify(width=data['width'],height=data['height'],results=results,marked=sum(r['status']=='present' for r in results))
+        return {'width':data['width'],'height':data['height'],'results':results,'marked':sum(r['status']=='present' for r in results)}
+    @app.post('/api/lessons/<int:lid>/class-photo')
+    @auth('teacher')
+    def class_photo(lid):
+        return jsonify(process_class_photo(lesson_access(lid),text(body(),'image',16_100_000),'laptop'))
+    def capture_record(token):
+        key=hashlib.sha256(token.encode()).hexdigest()
+        with capture_lock:
+            rec=capture_tokens.get(key)
+            if not rec or rec['expires']<time.time():
+                capture_tokens.pop(key,None);return None
+            return rec
+    @app.post('/api/lessons/<int:lid>/capture-link')
+    @auth('teacher')
+    def capture_link(lid):
+        l=lesson_access(lid)
+        if l.closed or l.date!=date.today().isoformat():fail('Phone capture requires an open session dated today.')
+        token=secrets.token_urlsafe(32);expires=time.time()+15*60
+        with capture_lock:
+            for k in [k for k,v in capture_tokens.items() if v['expires']<time.time()]:capture_tokens.pop(k,None)
+            capture_tokens[hashlib.sha256(token.encode()).hexdigest()]={'lesson_id':lid,'teacher_id':g.user.id,'expires':expires,'uses':0}
+        host=request.host
+        if host.split(':')[0] in ('127.0.0.1','localhost'):
+            try:
+                sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sock.connect(('8.8.8.8',80));lan=sock.getsockname()[0];sock.close()
+            except OSError:lan='127.0.0.1'
+            port=host.split(':')[1] if ':' in host else os.environ.get('PORT','8000')
+            url=f'http://{lan}:{port}/capture/{token}'
+        else:url=request.host_url.rstrip('/')+f'/capture/{token}'
+        qr=None
+        try:
+            import segno;buf=io.BytesIO();segno.make(url,error='m').save(buf,kind='svg',scale=6,border=2);qr='data:image/svg+xml;base64,'+base64.b64encode(buf.getvalue()).decode()
+        except Exception:pass
+        audit('attendance.capture_link',{'lesson':lid});g.db.commit()
+        return jsonify(url=url,qr=qr,expires_minutes=15,note='Phone and laptop must be on the same Wi-Fi. Start the server with HOST=0.0.0.0 so the phone can reach it.')
+    @app.get('/capture/<token>')
+    def capture_page(token):
+        return render_template('capture.html',valid=capture_record(token) is not None)
+    @app.get('/api/capture/<token>')
+    def capture_info(token):
+        rec=capture_record(token)
+        if not rec:fail('This capture link has expired. Ask the teacher for a new QR code.',410)
+        l=g.db.get(Lesson,rec['lesson_id']);c=g.db.get(Course,l.course_id) if l else None
+        return jsonify(title=l.title if l else '',date=l.date if l else '',course=(c.code+' · '+c.title) if c else '',expires_in=max(0,int(rec['expires']-time.time())))
+    @app.post('/api/capture/<token>/class-photo')
+    def capture_class_photo(token):
+        rec=capture_record(token)
+        if not rec:fail('This capture link has expired. Ask the teacher for a new QR code.',410)
+        with capture_lock:
+            rec['uses']+=1
+            if rec['uses']>20:fail('Too many photos on this link. Ask the teacher for a new QR code.',429)
+        l=g.db.get(Lesson,rec['lesson_id'])
+        if not l:fail('Session not found.',404)
+        return jsonify(process_class_photo(l,text(body(),'image',16_100_000),'phone',actor_id=rec['teacher_id']))
     @app.get('/api/courses/<int:cid>/assessments')
     @auth()
     def assessments(cid):

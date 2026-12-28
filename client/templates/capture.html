@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassSync · Phone Class Photo</title><meta name="theme-color" content="#0B1026">
+<link rel="icon" type="image/webp" href="/static/logo.webp"><link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/capture.js"></script></head>
+<body><main class="capture-page">
+<div class="brand"><img class="logo-mark" src="/static/logo.webp" alt="ClassSync logo" width="42" height="42"> Class<span>Sync</span></div>
+{% if valid %}
+<h1>Class photo attendance</h1>
+<p id="session-info" class="muted">Loading session…</p>
+<p>Stand where all faces are visible, then take one clear class photo. Recognized students will be marked present on the teacher's laptop.</p>
+<video id="live" autoplay muted playsinline hidden></video>
+<img id="preview" class="capture-preview" alt="Class photo preview" hidden>
+<div class="capture-actions">
+<label class="capture-btn">📷 Take class photo<input id="photo" type="file" accept="image/jpeg,image/png" capture="environment" hidden></label>
+<button id="live-btn" class="secondary" type="button">Start live camera</button>
+<button id="snap-btn" type="button" hidden>Capture from live camera</button>
+<button id="send-btn" type="button" disabled>Send photo for attendance</button>
+</div>
+<p class="muted">Live camera needs HTTPS or localhost in most browsers. On same-Wi-Fi HTTP, use “Take class photo” — it opens the phone camera directly.</p>
+<div id="result" role="status" aria-live="polite"></div>
+{% else %}
+<h1>Link expired</h1>
+<p>This capture link has expired or is invalid. Ask the teacher to generate a new QR code on the laptop.</p>
+{% endif %}
+</main></body></html>

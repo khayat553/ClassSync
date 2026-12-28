@@ -1,0 +1,11 @@
+ClassSync Phone Camera Attendance
+1. pip install segno (or pip install -r requirements.txt)
+2. Replace: server\app.py, client\templates\capture.html (new), client\static\capture.js (new), client\static\app.js, client\static\style.css, requirements.txt
+3. Start server so phone can reach laptop (same Wi-Fi):
+   $env:HOST="0.0.0.0"
+   .\.venv\Scripts\python.exe server\app.py
+   Allow Windows Firewall prompt for Python on private network.
+4. Teacher laptop: Attendance -> Manage session -> Phone camera -> Show phone QR code
+5. Phone: scan QR -> Take class photo -> Send photo for attendance
+Laptop camera button also remains. Link expires in 15 minutes, max 20 photos.
+Live phone camera needs HTTPS/localhost; on HTTP Wi-Fi the Take class photo button opens phone camera directly.
